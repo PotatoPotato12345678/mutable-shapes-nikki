@@ -19,7 +19,7 @@ export default function DiaryEditor() {
 
   // content state
   // inputRef allows IME composition
-  // ink is the final text content
+  // ink is the displaying text content of the current line
   const inputRef = React.useRef(null);
   const [ink, setInk] = React.useState("Leaves");
 
@@ -57,7 +57,7 @@ export default function DiaryEditor() {
 
     // start render loop
     requestAnimationFrame((t) =>
-      render(t, rendererRef, sceneRef, cameraRef, inkObjRef, cursorObjRef)
+      render(t, rendererRef, sceneRef, cameraRef, cursorObjRef)
     );
 
     // DOM-Related Ref cannot ensure the canvasRef in the cleanup closure
@@ -66,9 +66,10 @@ export default function DiaryEditor() {
 
     // create GUI controllers
     // later fix
-    if (inkObjRef.current.length > 0) {
-      for (let i = 0; i < inkObjRef.current.length; i++) {
-        createGUI("Text Geometry {" + i + "}", inkObjRef.current.at(i));
+    const numInkObj = inkObjRef.current.length;
+    if (numInkObj > 0) {
+      for (let i = 0; i < numInkObj; i++) {
+        createGUI("Text Geometry {" + i + "}", inkObjRef.current.at(i).content);
       }
     }
     createGUI("Camera", cameraRef.current);
@@ -94,7 +95,7 @@ export default function DiaryEditor() {
   useEffect(() => {
     if (!inkObjRef.current || !cursorObjRef.current) return;
 
-    inkObjRef.current.at(-1).element.textContent = ink;
+    inkObjRef.current.at(-1).content.element.textContent = ink;
     const textWidth = getInkWidth(ink);
     cursorObjRef.current.position.x = textWidth / 2 + 20;
   }, [ink]);
@@ -114,7 +115,7 @@ export default function DiaryEditor() {
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             setInk("");
-            addInkInstance(sceneRef, inkObjRef);
+            addInkInstance(sceneRef, inkObjRef, ink, true);
           }
         }}
         onBlur={() => refocus(inputRef)}

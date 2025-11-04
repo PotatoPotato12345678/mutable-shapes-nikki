@@ -1,40 +1,14 @@
 import { CSS3DObject } from "three/examples/jsm/renderers/CSS3DRenderer.js";
-import { initializeInkDiv, getInkWidth } from "./utils";
+import { initializeInkDiv } from "./utils";
+import shapeJson from "../shapes.json";
 
-export function render(
-  time,
-  rendererRef,
-  sceneRef,
-  cameraRef,
-  inkObjRef,
-  cursorMeshRef
-) {
-  const rate = Math.floor(Date.now() / 750) % 4;
-  cursorMeshRef.current.visible = rate === 0 || rate === 1;
+export function render(time, rendererRef, sceneRef, cameraRef, cursorMeshRef) {
+  const rate = Math.floor(Date.now() / 800) % 2;
+  cursorMeshRef.current.visible = rate === 0;
   rendererRef.current.render(sceneRef.current, cameraRef.current);
   requestAnimationFrame((t) =>
-    render(t, rendererRef, sceneRef, cameraRef, inkObjRef, cursorMeshRef)
+    render(t, rendererRef, sceneRef, cameraRef, cursorMeshRef)
   );
-}
-
-export function addInkInstance(sceneRef, inkObjRef, ink = null) {
-  const inkDiv = initializeInkDiv(ink);
-  const inkObject = new CSS3DObject(inkDiv);
-
-  if (inkObjRef.current.length === 0) {
-    inkObject.position.x = 0;
-    inkObject.position.y = 0;
-    inkObject.position.z = 0;
-  } else {
-    inkObject.rotation.x = 100;
-    inkObject.rotation.y = 100;
-    inkObject.rotation.z = 100;
-    inkObject.position.x = 100;
-    inkObject.position.y = 100;
-    inkObject.position.z = 100;
-  }
-  inkObjRef.current.push(inkObject);
-  sceneRef.current.add(inkObjRef.current.at(-1));
 }
 
 export function createCursor(sceneRef, cursorObjRef) {
@@ -46,4 +20,41 @@ export function createCursor(sceneRef, cursorObjRef) {
   cursorObjRef.current.position.x = 200;
 
   sceneRef.current.add(cursorObjRef.current);
+}
+
+export function addInkInstance(sceneRef, inkObjRef, ink = "", newLine = false) {
+  const inkDiv = initializeInkDiv(ink);
+  const inkObj = new CSS3DObject(inkDiv);
+  const shapeTypes = Object.keys(shapeJson);
+
+  let shapeType = shapeTypes[Math.floor(Math.random() * shapeTypes.length)];
+
+  const numInkObj = inkObjRef.current.length;
+  const shapeId = numInkObj + 1;
+
+  if (numInkObj === 0) {
+    inkObj.position.x = 0;
+    inkObj.position.y = 0;
+    inkObj.position.z = 0;
+  } else {
+    inkObj.position.x = 100;
+    inkObj.position.y = 100;
+    inkObj.position.z = 0;
+  }
+
+  if (newLine) {
+    const lastInkObject = inkObjRef.current?.at(-1).content;
+    shapeType = lastInkObject?.shapeType || "Unknown";
+    inkObj.position.x = lastInkObject?.position.x || 0;
+    inkObj.position.y = lastInkObject?.position.y - 100 || 0;
+    inkObj.position.z = lastInkObject?.position.z || 0;
+  }
+
+  inkObjRef.current.push({
+    shapeId: shapeId,
+    shapeType: shapeType,
+    newLine: newLine,
+    content: inkObj,
+  });
+  sceneRef.current.add(inkObjRef.current.at(-1).content);
 }

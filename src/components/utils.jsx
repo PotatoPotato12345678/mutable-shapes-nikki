@@ -31,9 +31,9 @@ export function refocus(inputRef) {
   inputRef.current?.focus();
 }
 
-export function initializeInkDiv(ink = null) {
+export function initializeInkDiv(ink) {
   const inkDiv = document.createElement("div");
-  if (ink == null) {
+  if (ink === "") {
     inkDiv.textContent = "";
   } else {
     inkDiv.textContent = ink;
