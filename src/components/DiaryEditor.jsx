@@ -1,13 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
-// --- changed ---
 import {
   CSS3DRenderer,
   CSS3DObject,
 } from "three/examples/jsm/renderers/CSS3DRenderer.js";
-// --- end ---
 import { render } from "./gadgetries";
-import { createGUI } from "./utils";
+import { createGUI, getInkWidth, refocus } from "./utils";
 
 export default function DiaryEditor() {
   const canvasRef = useRef(null);
@@ -103,36 +101,11 @@ export default function DiaryEditor() {
     };
   }, []);
 
-  // update the ink mesh when ink state changes
-  useEffect(() => {
-    inputRef.current?.focus();
-    const handleClick = (e) => {
-      if (inputRef.current && !inputRef.current.contains(e.target)) {
-        inputRef.current.focus();
-      }
-    };
-    document.addEventListener("pointerdown", handleClick);
-    return () => document.removeEventListener("pointerdown", handleClick);
-  }, []);
-
   // cursor position update
   useEffect(() => {
     if (!inkMeshRef.current || !cursorMeshRef.current) return;
     inkMeshRef.current.element.textContent = ink;
-
-    const span = document.createElement("span");
-    span.textContent = ink;
-    span.style.fontFamily = "'Noto Sans Mono', monospace";
-    span.style.fontSize = `64px`;
-    span.style.whiteSpace = "pre";
-    span.style.position = "absolute";
-    span.style.visibility = "hidden";
-    span.style.top = "-9999px";
-    document.body.appendChild(span);
-
-    const textWidth = span.offsetWidth;
-    document.body.removeChild(span);
-
+    const textWidth = getInkWidth(ink);
     cursorMeshRef.current.position.x = textWidth / 2 + 20;
   }, [ink]);
 
@@ -147,6 +120,7 @@ export default function DiaryEditor() {
           opacity: 0,
           pointerEvents: "none",
         }}
+        onBlur={() => refocus(inputRef)}
       />
       <div ref={canvasRef} style={{ width: "100vw", height: "100vh" }} />
     </>
