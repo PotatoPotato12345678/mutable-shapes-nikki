@@ -12,5 +12,5 @@ export function createGUI(props) {
   meshFolder.add(mesh.rotation, "z", 0, Math.PI * 2);
   meshFolder.add(mesh.position, "x", -10, 10);
   meshFolder.add(mesh.position, "y", -10, 10);
-  meshFolder.add(mesh.position, "z", -100, 100);
+  meshFolder.add(mesh.position, "z", -100, 1000);
 }

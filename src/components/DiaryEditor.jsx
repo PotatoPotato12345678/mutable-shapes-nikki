@@ -19,7 +19,7 @@ export default function DiaryEditor() {
   // content state
   // inputRef allows IME composition
   // ink is the final text content
-  // const inputRef = React.useRef(null);
+  const inputRef = React.useRef(null);
   const [ink, setInk] = React.useState("Leaves");
 
   // initialize a font
@@ -27,6 +27,7 @@ export default function DiaryEditor() {
 
   useEffect(() => {
     if (!canvasRef.current) return;
+    inputRef.current?.focus();
 
     // create rendererRef and let three manage the canvasRef.current element
     rendererRef.current = new THREE.WebGLRenderer({ antialias: true });
@@ -126,20 +127,30 @@ export default function DiaryEditor() {
   }, [ink]);
 
   // handle keydown events to update ink state
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key === "Backspace") {
-        setInk((t) => t.slice(0, -1));
-      } else if (e.key.length === 1) {
-        setInk((t) => t + e.key);
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  // useEffect(() => {
+  //   function handleKeyDown(e) {
+  //     if (e.key === "Backspace") {
+  //       setInk((t) => t.slice(0, -1));
+  //     } else if (e.key.length === 1) {
+  //       setInk((t) => t + e.key);
+  //     }
+  //   }
+  //   window.addEventListener("keydown", handleKeyDown);
+  //   return () => window.removeEventListener("keydown", handleKeyDown);
+  // }, []);
 
   return (
     <>
+      <input
+        ref={inputRef}
+        value={ink}
+        onChange={(e) => setInk(e.target.value)}
+        style={{
+          position: "absolute",
+          opacity: 0,
+          pointerEvents: "none",
+        }}
+      />
       <div ref={canvasRef} style={{ width: "100vw", height: "100vh" }} />
     </>
   );
