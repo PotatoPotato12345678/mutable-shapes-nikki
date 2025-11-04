@@ -1,77 +1,146 @@
-import React, { useEffect, useRef } from "react";
+import React, { use, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
-import helvetikerJson from "three/examples/fonts/helvetiker_regular.typeface.json";
-import { Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { render } from "./gadgetries";
+import { Font } from "three/examples/jsm/loaders/FontLoader.js";
+import helvetikerJson from "three/examples/fonts/helvetiker_regular.typeface.json";
+import { createGUI } from "./utils";
 
 export default function DiaryEditor() {
   const canvasRef = useRef(null);
+  const rendererRef = useRef(null);
+  const sceneRef = useRef(null);
+  const cameraRef = useRef(null);
 
-  const renderer = useRef(null);
-  const scene = useRef(null);
-  const camera = useRef(null);
+  // mesh refs
+  const inkMeshRef = useRef(null);
+  const cursorMeshRef = useRef(null);
+
+  // content state
+  // inputRef allows IME composition
+  // ink is the final text content
+  // const inputRef = React.useRef(null);
+  const [ink, setInk] = React.useState("Leaves");
+
+  // initialize a font
+  const font = new Font(helvetikerJson);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvasRef.current) return;
 
-    // create renderer and let three manage the canvas element
-    renderer.current = new THREE.WebGLRenderer({ antialias: true });
+    // create rendererRef and let three manage the canvasRef.current element
+    rendererRef.current = new THREE.WebGLRenderer({ antialias: true });
+
     const pixelRatio = window.devicePixelRatio;
-    renderer.current.setPixelRatio(pixelRatio || 1);
-    const width = Math.floor(canvas.clientWidth * pixelRatio);
-    const height = Math.floor(canvas.clientHeight * pixelRatio);
-    renderer.current.setSize(width, height, false);
-    canvas.appendChild(renderer.current.domElement);
+    const width = canvasRef.current.clientWidth;
+    const height = canvasRef.current.clientHeight;
+    rendererRef.current.setPixelRatio(pixelRatio || 1);
+    rendererRef.current.setSize(width, height, false);
+    canvasRef.current.appendChild(rendererRef.current.domElement);
 
     // Frustum
     const fov = 75;
-    const aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
+    const aspect = width / height;
     const near = 0.1;
-    const far = 5;
-    camera.current = new THREE.PerspectiveCamera(fov, aspect, near, far);
+    const far = 100;
 
-    // camera position
-    camera.current.position.z = 2;
+    // initilize camera
+    cameraRef.current = new THREE.PerspectiveCamera(fov, aspect, near, far);
+    cameraRef.current.position.z = 2;
 
-    // initialize scene
-    scene.current = new THREE.Scene();
-
-    // initialize a font
-    let geometry, material, textMesh;
+    // initialize sceneRef.current
+    sceneRef.current = new THREE.Scene();
+    sceneRef.current.background = new THREE.Color(0xffffff);
 
     // create a geometry
-    geometry = new TextGeometry("Hello", {
-      font: new Font(helvetikerJson),
-      size: 1,
-      height: 0.2, // depth of the text
-      curveSegments: 12,
-      bevelEnabled: false,
-    });
-    material = new THREE.MeshBasicMaterial({ color: 0x44aa88 });
-    textMesh = new THREE.Mesh(geometry, material);
+    const shapes = font.generateShapes(ink, 1);
+    const geometry = new THREE.ShapeGeometry(shapes);
 
-    // add the cube to the scene
-    scene.current.add(textMesh);
+    // center the geometry (0, 0, 0)
+    geometry.center();
+
+    // initialize inks to the sceneRef.current
+    const material = new THREE.MeshPhongMaterial({ color: 0x44aa88 });
+    inkMeshRef.current = new THREE.Mesh(geometry, material);
+    sceneRef.current.add(inkMeshRef.current);
+
+    // create cursor
+    const cursorGeom = new THREE.BoxGeometry(0.01, 1, 0.01);
+    const cursorMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    cursorMeshRef.current = new THREE.Mesh(cursorGeom, cursorMat);
+    sceneRef.current.add(cursorMeshRef.current);
 
     // start render loop
     requestAnimationFrame((t) =>
-      render(t, renderer.current, scene.current, camera.current, textMesh)
+      render(
+        t,
+        rendererRef.current,
+        sceneRef.current,
+        cameraRef.current,
+        inkMeshRef.current,
+        cursorMeshRef.current
+      )
     );
+
+    // DOM-Related Ref cannot ensure the canvasRef in the cleanup closure
+    // Therefore, capture it here
+    const canvas = canvasRef.current;
+
+    // create GUI controllers
+    createGUI({ title: "Text Geometry", mesh: inkMeshRef.current });
+    createGUI({ title: "Camera", mesh: cameraRef.current });
 
     // cleanup on unmount
     return () => {
-      if (
-        renderer.current &&
-        renderer.current.domElement &&
-        canvas.contains(renderer.current.domElement)
-      ) {
-        canvas.removeChild(renderer.current.domElement);
+      if (rendererRef.current) {
+        rendererRef.current.dispose();
+        if (
+          rendererRef.current.domElement &&
+          canvas &&
+          canvas.contains(rendererRef.current.domElement)
+        ) {
+          canvas.removeChild(rendererRef.current.domElement);
+        }
       }
-      renderer.current.dispose();
     };
   }, []);
 
-  return <div ref={canvasRef} style={{ width: "100vw", height: "100vh" }} />;
+  // update the ink mesh when ink state changes
+  useEffect(() => {
+    if (!sceneRef.current || !inkMeshRef.current) return;
+
+    // create a geometry
+    const shapes = font.generateShapes(ink, 1);
+    const geometry = new THREE.ShapeGeometry(shapes);
+
+    // center the geometry (0, 0, 0)
+    geometry.center();
+
+    inkMeshRef.current.geometry.dispose();
+    inkMeshRef.current.geometry = geometry;
+
+    const inkWidth = geometry.boundingBox
+      ? geometry.boundingBox.max.x - geometry.boundingBox.min.x
+      : 0;
+    cursorMeshRef.current.position.x = inkWidth / 2 + 0.12;
+  }, [ink]);
+
+  // handle keydown events to update ink state
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === "Backspace") {
+        setInk((t) => t.slice(0, -1));
+      } else if (e.key.length === 1) {
+        setInk((t) => t + e.key);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  return (
+    <>
+      <div ref={canvasRef} style={{ width: "100vw", height: "100vh" }} />
+    </>
+  );
 }
