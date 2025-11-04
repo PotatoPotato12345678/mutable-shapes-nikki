@@ -1,9 +1,12 @@
-import React, { use, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
+// --- changed ---
+import {
+  CSS3DRenderer,
+  CSS3DObject,
+} from "three/examples/jsm/renderers/CSS3DRenderer.js";
+// --- end ---
 import { render } from "./gadgetries";
-import { Font } from "three/examples/jsm/loaders/FontLoader.js";
-import helvetikerJson from "three/examples/fonts/helvetiker_regular.typeface.json";
 import { createGUI } from "./utils";
 
 export default function DiaryEditor() {
@@ -22,20 +25,15 @@ export default function DiaryEditor() {
   const inputRef = React.useRef(null);
   const [ink, setInk] = React.useState("Leaves");
 
-  // initialize a font
-  const font = new Font(helvetikerJson);
-
   useEffect(() => {
     if (!canvasRef.current) return;
     inputRef.current?.focus();
 
     // create rendererRef and let three manage the canvasRef.current element
-    rendererRef.current = new THREE.WebGLRenderer({ antialias: true });
+    rendererRef.current = new CSS3DRenderer();
 
-    const pixelRatio = window.devicePixelRatio;
     const width = canvasRef.current.clientWidth;
     const height = canvasRef.current.clientHeight;
-    rendererRef.current.setPixelRatio(pixelRatio || 1);
     rendererRef.current.setSize(width, height, false);
     canvasRef.current.appendChild(rendererRef.current.domElement);
 
@@ -47,28 +45,28 @@ export default function DiaryEditor() {
 
     // initilize camera
     cameraRef.current = new THREE.PerspectiveCamera(fov, aspect, near, far);
-    cameraRef.current.position.z = 2;
+    cameraRef.current.position.z = 600;
 
     // initialize sceneRef.current
     sceneRef.current = new THREE.Scene();
-    sceneRef.current.background = new THREE.Color(0xffffff);
-
-    // create a geometry
-    const shapes = font.generateShapes(ink, 1);
-    const geometry = new THREE.ShapeGeometry(shapes);
-
-    // center the geometry (0, 0, 0)
-    geometry.center();
 
     // initialize inks to the sceneRef.current
-    const material = new THREE.MeshPhongMaterial({ color: 0x44aa88 });
-    inkMeshRef.current = new THREE.Mesh(geometry, material);
+    const textDiv = document.createElement("div");
+    textDiv.textContent = ink;
+    textDiv.style.fontSize = "64px";
+    textDiv.style.color = "#44aa88";
+    textDiv.style.fontFamily = "Noto Sans Mono, monospace";
+    textDiv.style.whiteSpace = "pre";
+    inkMeshRef.current = new CSS3DObject(textDiv);
     sceneRef.current.add(inkMeshRef.current);
 
     // create cursor
-    const cursorGeom = new THREE.BoxGeometry(0.01, 1, 0.01);
-    const cursorMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-    cursorMeshRef.current = new THREE.Mesh(cursorGeom, cursorMat);
+    const cursorDiv = document.createElement("div");
+    cursorDiv.style.width = "2px";
+    cursorDiv.style.height = "64px";
+    cursorDiv.style.background = "#000";
+    cursorMeshRef.current = new CSS3DObject(cursorDiv);
+    cursorMeshRef.current.position.x = 200;
     sceneRef.current.add(cursorMeshRef.current);
 
     // start render loop
@@ -94,7 +92,6 @@ export default function DiaryEditor() {
     // cleanup on unmount
     return () => {
       if (rendererRef.current) {
-        rendererRef.current.dispose();
         if (
           rendererRef.current.domElement &&
           canvas &&
@@ -108,36 +105,36 @@ export default function DiaryEditor() {
 
   // update the ink mesh when ink state changes
   useEffect(() => {
-    if (!sceneRef.current || !inkMeshRef.current) return;
+    inputRef.current?.focus();
+    const handleClick = (e) => {
+      if (inputRef.current && !inputRef.current.contains(e.target)) {
+        inputRef.current.focus();
+      }
+    };
+    document.addEventListener("pointerdown", handleClick);
+    return () => document.removeEventListener("pointerdown", handleClick);
+  }, []);
 
-    // create a geometry
-    const shapes = font.generateShapes(ink, 1);
-    const geometry = new THREE.ShapeGeometry(shapes);
+  // cursor position update
+  useEffect(() => {
+    if (!inkMeshRef.current || !cursorMeshRef.current) return;
+    inkMeshRef.current.element.textContent = ink;
 
-    // center the geometry (0, 0, 0)
-    geometry.center();
+    const span = document.createElement("span");
+    span.textContent = ink;
+    span.style.fontFamily = "'Noto Sans Mono', monospace";
+    span.style.fontSize = `64px`;
+    span.style.whiteSpace = "pre";
+    span.style.position = "absolute";
+    span.style.visibility = "hidden";
+    span.style.top = "-9999px";
+    document.body.appendChild(span);
 
-    inkMeshRef.current.geometry.dispose();
-    inkMeshRef.current.geometry = geometry;
+    const textWidth = span.offsetWidth;
+    document.body.removeChild(span);
 
-    const inkWidth = geometry.boundingBox
-      ? geometry.boundingBox.max.x - geometry.boundingBox.min.x
-      : 0;
-    cursorMeshRef.current.position.x = inkWidth / 2 + 0.12;
+    cursorMeshRef.current.position.x = textWidth / 2 + 20;
   }, [ink]);
-
-  // handle keydown events to update ink state
-  // useEffect(() => {
-  //   function handleKeyDown(e) {
-  //     if (e.key === "Backspace") {
-  //       setInk((t) => t.slice(0, -1));
-  //     } else if (e.key.length === 1) {
-  //       setInk((t) => t + e.key);
-  //     }
-  //   }
-  //   window.addEventListener("keydown", handleKeyDown);
-  //   return () => window.removeEventListener("keydown", handleKeyDown);
-  // }, []);
 
   return (
     <>
