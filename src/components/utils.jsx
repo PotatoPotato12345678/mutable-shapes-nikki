@@ -1,18 +1,15 @@
 import { GUI } from "lil-gui";
 
-export function createGUI(props) {
+export function createGUI(title, inkObj) {
   const gui = new GUI();
 
-  const title = props.title || "controller";
-  const mesh = props.mesh;
-
-  const meshFolder = gui.addFolder(title);
-  meshFolder.add(mesh.rotation, "x", 0, Math.PI * 2);
-  meshFolder.add(mesh.rotation, "y", 0, Math.PI * 2);
-  meshFolder.add(mesh.rotation, "z", 0, Math.PI * 2);
-  meshFolder.add(mesh.position, "x", -10, 10);
-  meshFolder.add(mesh.position, "y", -10, 10);
-  meshFolder.add(mesh.position, "z", -100, 1000);
+  const inkObjFolder = gui.addFolder(title);
+  inkObjFolder.add(inkObj.rotation, "x", 0, Math.PI * 2);
+  inkObjFolder.add(inkObj.rotation, "y", 0, Math.PI * 2);
+  inkObjFolder.add(inkObj.rotation, "z", 0, Math.PI * 2);
+  inkObjFolder.add(inkObj.position, "x", -10, 10);
+  inkObjFolder.add(inkObj.position, "y", -10, 10);
+  inkObjFolder.add(inkObj.position, "z", -100, 1000);
 }
 
 export function getInkWidth(ink) {
@@ -32,4 +29,19 @@ export function getInkWidth(ink) {
 export function refocus(inputRef) {
   console.log("blurred");
   inputRef.current?.focus();
+}
+
+export function initializeInkDiv(ink = null) {
+  const inkDiv = document.createElement("div");
+  if (ink == null) {
+    inkDiv.textContent = "";
+  } else {
+    inkDiv.textContent = ink;
+  }
+  inkDiv.style.fontSize = "64px";
+  inkDiv.style.color = "#6f742eff";
+  inkDiv.style.fontFamily = "Noto Sans Mono, monospace";
+  inkDiv.style.whiteSpace = "pre";
+
+  return inkDiv;
 }

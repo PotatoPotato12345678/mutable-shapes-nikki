@@ -14,8 +14,8 @@ export default function DiaryEditor() {
   const cameraRef = useRef(null);
 
   // mesh refs
-  const inkMeshRef = useRef([]);
-  const cursorMeshRef = useRef(null);
+  const inkObjRef = useRef([]);
+  const cursorObjRef = useRef(null);
 
   // content state
   // inputRef allows IME composition
@@ -49,15 +49,15 @@ export default function DiaryEditor() {
     // initialize sceneRef.current
     sceneRef.current = new THREE.Scene();
 
-    // initialize inkMeshRef
-    addInkInstance(sceneRef, inkMeshRef, ink);
+    // initialize inkObjRef
+    addInkInstance(sceneRef, inkObjRef, ink);
 
     // create cursor
-    createCursor(sceneRef, cursorMeshRef);
+    createCursor(sceneRef, cursorObjRef);
 
     // start render loop
     requestAnimationFrame((t) =>
-      render(t, rendererRef, sceneRef, cameraRef, inkMeshRef, cursorMeshRef)
+      render(t, rendererRef, sceneRef, cameraRef, inkObjRef, cursorObjRef)
     );
 
     // DOM-Related Ref cannot ensure the canvasRef in the cleanup closure
@@ -65,13 +65,13 @@ export default function DiaryEditor() {
     const canvas = canvasRef.current;
 
     // create GUI controllers
-    if (inkMeshRef.current.length > 0) {
-      createGUI({
-        title: "Text Geometry",
-        mesh: inkMeshRef.current.at(-1),
-      });
+    // later fix
+    if (inkObjRef.current.length > 0) {
+      for (let i = 0; i < inkObjRef.current.length; i++) {
+        createGUI("Text Geometry {" + i + "}", inkObjRef.current.at(i));
+      }
     }
-    createGUI({ title: "Camera", mesh: cameraRef.current });
+    createGUI("Camera", cameraRef.current);
 
     // cleanup on unmount
     return () => {
@@ -81,6 +81,9 @@ export default function DiaryEditor() {
           canvas &&
           canvas.contains(rendererRef.current.domElement)
         ) {
+          inkObjRef.current = [];
+          sceneRef.current = null;
+          cameraRef.current = null;
           canvas.removeChild(rendererRef.current.domElement);
         }
       }
@@ -89,11 +92,11 @@ export default function DiaryEditor() {
 
   // cursor position update
   useEffect(() => {
-    if (!inkMeshRef.current || !cursorMeshRef.current) return;
+    if (!inkObjRef.current || !cursorObjRef.current) return;
 
-    inkMeshRef.current.at(-1).element.textContent = ink;
+    inkObjRef.current.at(-1).element.textContent = ink;
     const textWidth = getInkWidth(ink);
-    cursorMeshRef.current.position.x = textWidth / 2 + 20;
+    cursorObjRef.current.position.x = textWidth / 2 + 20;
   }, [ink]);
 
   return (
@@ -108,7 +111,12 @@ export default function DiaryEditor() {
           opacity: 0,
           pointerEvents: "none",
         }}
-        onKeyDown={(e) => handleKeyDown(e, setInk)} // refocus on blur to keep capturing inputs
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            setInk("");
+            addInkInstance(sceneRef, inkObjRef);
+          }
+        }}
         onBlur={() => refocus(inputRef)}
       />
       <div ref={canvasRef} style={{ width: "100vw", height: "100vh" }} />
