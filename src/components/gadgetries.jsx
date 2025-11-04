@@ -1,19 +1,44 @@
-function render(time, renderer, scene, camera, mesh, cursor) {
-  // set a animation
-  // time *= 0.001;
-  // const speed = 1;
-  // const rot = time * speed;
-  // mesh.position.x = 0;
-  // mesh.position.y = 0;
+import { CSS3DObject } from "three/examples/jsm/renderers/CSS3DRenderer.js";
 
-  // render the scene
+export function render(
+  time,
+  rendererRef,
+  sceneRef,
+  cameraRef,
+  inkMeshRef,
+  cursorMeshRef
+) {
   const rate = Math.floor(Date.now() / 750) % 4;
-  cursor.visible = rate === 0 || rate === 1;
-  renderer.render(scene, camera);
-
+  cursorMeshRef.current.visible = rate === 0 || rate === 1;
+  rendererRef.current.render(sceneRef.current, cameraRef.current);
   requestAnimationFrame((t) =>
-    render(t, renderer, scene, camera, mesh, cursor)
+    render(t, rendererRef, sceneRef, cameraRef, inkMeshRef, cursorMeshRef)
   );
 }
+export function handleKeyDown(e, setInk) {
+  if (e.key === "Enter") {
+    inkMeshRef((prev) => prev + "\n"); // add newline character
+  }
+}
 
-export { render };
+export function addInkInstance(sceneRef, inkMeshRef, ink) {
+  const textDiv = document.createElement("div");
+  textDiv.textContent = ink;
+  textDiv.style.fontSize = "64px";
+  textDiv.style.color = "#6f742eff";
+  textDiv.style.fontFamily = "Noto Sans Mono, monospace";
+  textDiv.style.whiteSpace = "pre";
+  inkMeshRef.current.push(new CSS3DObject(textDiv));
+  sceneRef.current.add(inkMeshRef.current.at(-1));
+}
+
+export function createCursor(sceneRef, cursorMeshRef) {
+  const cursorDiv = document.createElement("div");
+  cursorDiv.style.width = "5px";
+  cursorDiv.style.height = "64px";
+  cursorDiv.style.background = "#6f742eff";
+  cursorMeshRef.current = new CSS3DObject(cursorDiv);
+  cursorMeshRef.current.position.x = 200;
+
+  sceneRef.current.add(cursorMeshRef.current);
+}

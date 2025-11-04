@@ -4,8 +4,8 @@ import {
   CSS3DRenderer,
   CSS3DObject,
 } from "three/examples/jsm/renderers/CSS3DRenderer.js";
-import { render } from "./gadgetries";
-import { createGUI, getInkWidth, refocus } from "./utils";
+import { render, addInkInstance, createCursor } from "./gadgetries";
+import { createGUI, getInkWidth, refocus, handleKeyDown } from "./utils";
 
 export default function DiaryEditor() {
   const canvasRef = useRef(null);
@@ -14,7 +14,7 @@ export default function DiaryEditor() {
   const cameraRef = useRef(null);
 
   // mesh refs
-  const inkMeshRef = useRef(null);
+  const inkMeshRef = useRef([]);
   const cursorMeshRef = useRef(null);
 
   // content state
@@ -25,6 +25,8 @@ export default function DiaryEditor() {
 
   useEffect(() => {
     if (!canvasRef.current) return;
+
+    // focus the inputRef to capture keyboard inputs
     inputRef.current?.focus();
 
     // create rendererRef and let three manage the canvasRef.current element
@@ -40,7 +42,6 @@ export default function DiaryEditor() {
     const aspect = width / height;
     const near = 0.1;
     const far = 100;
-
     // initilize camera
     cameraRef.current = new THREE.PerspectiveCamera(fov, aspect, near, far);
     cameraRef.current.position.z = 600;
@@ -48,35 +49,15 @@ export default function DiaryEditor() {
     // initialize sceneRef.current
     sceneRef.current = new THREE.Scene();
 
-    // initialize inks to the sceneRef.current
-    const textDiv = document.createElement("div");
-    textDiv.textContent = ink;
-    textDiv.style.fontSize = "64px";
-    textDiv.style.color = "#44aa88";
-    textDiv.style.fontFamily = "Noto Sans Mono, monospace";
-    textDiv.style.whiteSpace = "pre";
-    inkMeshRef.current = new CSS3DObject(textDiv);
-    sceneRef.current.add(inkMeshRef.current);
+    // initialize inkMeshRef
+    addInkInstance(sceneRef, inkMeshRef, ink);
 
     // create cursor
-    const cursorDiv = document.createElement("div");
-    cursorDiv.style.width = "2px";
-    cursorDiv.style.height = "64px";
-    cursorDiv.style.background = "#000";
-    cursorMeshRef.current = new CSS3DObject(cursorDiv);
-    cursorMeshRef.current.position.x = 200;
-    sceneRef.current.add(cursorMeshRef.current);
+    createCursor(sceneRef, cursorMeshRef);
 
     // start render loop
     requestAnimationFrame((t) =>
-      render(
-        t,
-        rendererRef.current,
-        sceneRef.current,
-        cameraRef.current,
-        inkMeshRef.current,
-        cursorMeshRef.current
-      )
+      render(t, rendererRef, sceneRef, cameraRef, inkMeshRef, cursorMeshRef)
     );
 
     // DOM-Related Ref cannot ensure the canvasRef in the cleanup closure
@@ -84,7 +65,12 @@ export default function DiaryEditor() {
     const canvas = canvasRef.current;
 
     // create GUI controllers
-    createGUI({ title: "Text Geometry", mesh: inkMeshRef.current });
+    if (inkMeshRef.current.length > 0) {
+      createGUI({
+        title: "Text Geometry",
+        mesh: inkMeshRef.current.at(-1),
+      });
+    }
     createGUI({ title: "Camera", mesh: cameraRef.current });
 
     // cleanup on unmount
@@ -104,7 +90,8 @@ export default function DiaryEditor() {
   // cursor position update
   useEffect(() => {
     if (!inkMeshRef.current || !cursorMeshRef.current) return;
-    inkMeshRef.current.element.textContent = ink;
+
+    inkMeshRef.current.at(-1).element.textContent = ink;
     const textWidth = getInkWidth(ink);
     cursorMeshRef.current.position.x = textWidth / 2 + 20;
   }, [ink]);
@@ -114,12 +101,14 @@ export default function DiaryEditor() {
       <input
         ref={inputRef}
         value={ink}
-        onChange={(e) => setInk(e.target.value)}
+        onChange={(e) => setInk(e.target.value)} // update ink state on input change
         style={{
+          // invisible input to capture keyboard inputs
           position: "absolute",
           opacity: 0,
           pointerEvents: "none",
         }}
+        onKeyDown={(e) => handleKeyDown(e, setInk)} // refocus on blur to keep capturing inputs
         onBlur={() => refocus(inputRef)}
       />
       <div ref={canvasRef} style={{ width: "100vw", height: "100vh" }} />
