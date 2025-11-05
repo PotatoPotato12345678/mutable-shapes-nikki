@@ -4,8 +4,13 @@ import {
   CSS3DRenderer,
   CSS3DObject,
 } from "three/examples/jsm/renderers/CSS3DRenderer.js";
-import { render, addInkInstance, createCursor } from "./gadgetries";
-import { createGUI, updateCursorPosition, refocus } from "./utils";
+import {
+  render,
+  addInkInstance,
+  updateCursorPosition,
+  createCursor,
+} from "./gadgetries";
+import { createGUI, refocus } from "./utils";
 
 export default function DiaryEditor() {
   const canvasRef = useRef(null);
@@ -21,7 +26,7 @@ export default function DiaryEditor() {
   // inputRef allows IME composition
   // ink is the displaying text content of the current line
   const inputRef = React.useRef(null);
-  const [ink, setInk] = React.useState("Leaves");
+  const [ink, setInk] = React.useState("");
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -50,7 +55,7 @@ export default function DiaryEditor() {
     sceneRef.current = new THREE.Scene();
 
     // initialize inkObjRef
-    addInkInstance(sceneRef, inkObjRef, ink);
+    addInkInstance(sceneRef, inkObjRef);
 
     // create cursor
     createCursor(sceneRef, cursorObjRef);
@@ -106,7 +111,7 @@ export default function DiaryEditor() {
           if (e.target.value.split("\n").length > 1) {
             // on Enter key press
             setInk("");
-            addInkInstance(sceneRef, inkObjRef, ink, true);
+            addInkInstance(sceneRef, inkObjRef, true);
           } else {
             setInk(e.target.value);
           }
