@@ -1,0 +1,17 @@
+{
+    "letterSpacingRange":[0, 10],
+
+    "ink":{
+        "fontSize": "64px",
+        "color": "#6f742eff",
+        "fontFamily": "Noto Sans Mono, monospace",
+        "whiteSpace": "pre"
+    },
+    
+    "cursor":{
+        "width": "5px",
+        "height": "64px",
+        "background": "#6f742eff"
+    }
+
+}

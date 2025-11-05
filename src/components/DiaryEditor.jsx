@@ -5,7 +5,7 @@ import {
   CSS3DObject,
 } from "three/examples/jsm/renderers/CSS3DRenderer.js";
 import { render, addInkInstance, createCursor } from "./gadgetries";
-import { createGUI, getInkWidth, refocus, handleKeyDown } from "./utils";
+import { createGUI, updateCursorPosition, refocus } from "./utils";
 
 export default function DiaryEditor() {
   const canvasRef = useRef(null);
@@ -93,30 +93,29 @@ export default function DiaryEditor() {
 
   // cursor position update
   useEffect(() => {
-    if (!inkObjRef.current || !cursorObjRef.current) return;
-
-    inkObjRef.current.at(-1).content.element.textContent = ink;
-    const textWidth = getInkWidth(ink);
-    cursorObjRef.current.position.x = textWidth / 2 + 20;
+    updateCursorPosition(inkObjRef, cursorObjRef, ink);
   }, [ink]);
 
   return (
     <>
-      <input
+      <textarea
         ref={inputRef}
         value={ink}
-        onChange={(e) => setInk(e.target.value)} // update ink state on input change
+        onChange={(e) => {
+          // update ink state on input change
+          if (e.target.value.split("\n").length > 1) {
+            // on Enter key press
+            setInk("");
+            addInkInstance(sceneRef, inkObjRef, ink, true);
+          } else {
+            setInk(e.target.value);
+          }
+        }}
         style={{
           // invisible input to capture keyboard inputs
           position: "absolute",
           opacity: 0,
           pointerEvents: "none",
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            setInk("");
-            addInkInstance(sceneRef, inkObjRef, ink, true);
-          }
         }}
         onBlur={() => refocus(inputRef)}
       />

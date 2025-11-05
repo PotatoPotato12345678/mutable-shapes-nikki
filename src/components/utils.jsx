@@ -1,4 +1,5 @@
 import { GUI } from "lil-gui";
+import worldSettings from "../worldSettings.json";
 
 export function createGUI(title, inkObj) {
   const gui = new GUI();
@@ -12,18 +13,19 @@ export function createGUI(title, inkObj) {
   inkObjFolder.add(inkObj.position, "z", -100, 1000);
 }
 
-export function getInkWidth(ink) {
+export function getInkSize(ink) {
   const span = document.createElement("span");
   span.textContent = ink;
-  span.style.fontFamily = "'Noto Sans Mono', monospace";
-  span.style.fontSize = `64px`;
-  span.style.whiteSpace = "pre";
+  span.style.fontFamily = worldSettings.ink.fontFamily;
+  span.style.fontSize = worldSettings.ink.fontSize;
+  span.style.whiteSpace = worldSettings.ink.whiteSpace;
   span.style.position = "absolute";
   span.style.visibility = "hidden";
   document.body.appendChild(span);
-  const textWidth = span.offsetWidth;
+  const width = span.offsetWidth;
+  const height = span.offsetHeight;
   document.body.removeChild(span);
-  return textWidth;
+  return { width, height };
 }
 
 export function refocus(inputRef) {
@@ -38,10 +40,10 @@ export function initializeInkDiv(ink) {
   } else {
     inkDiv.textContent = ink;
   }
-  inkDiv.style.fontSize = "64px";
-  inkDiv.style.color = "#6f742eff";
-  inkDiv.style.fontFamily = "Noto Sans Mono, monospace";
-  inkDiv.style.whiteSpace = "pre";
+  inkDiv.style.fontSize = worldSettings.ink.fontSize;
+  inkDiv.style.color = worldSettings.ink.color;
+  inkDiv.style.fontFamily = worldSettings.ink.fontFamily;
+  inkDiv.style.whiteSpace = worldSettings.ink.whiteSpace;
 
   return inkDiv;
 }

@@ -1,20 +1,28 @@
 {
-    "Up":{
-
+    "up":{
+        "v":[0,0,1]
     },
-    "Down":{
-
+    "down":{
+        "v":[0,0,-1]
     },
-    "Right":{
+    "left":{
+        "v":[-1,0,0]
         
     },
-    "Left":{
-
+    "right":{
+        "v":[1,0,0]
     },
-    "ellipse":{
+    "diagonal":{
+        "vXRange":[-1,1],
+        "vYRange":[-1,1],
+        "vZRange":[-1,1]
+    },
 
+    "ellipse":{
+        "semiMajorRange":[0, 100],
+        "semiMinorRange":[0, 100]
     },
     "curve":{
-
+        
     }
 }
