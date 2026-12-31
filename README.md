@@ -1,5 +1,8 @@
 <h2>ソースコードはまだ制作途中です！</h2>
-<a href="https://note.com/flatto_/n/nc0faf7dde8db"><h2>２ページ目のスライドに出てくるブログのリンクです。</h2></a>
+
+--- 
+<a href="https://note.com/flatto_/n/nc0faf7dde8db"><h3>２ページ目のスライドに出てくるブログのリンクです。</h3><a>
+---
 
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 37" src="https://github.com/user-attachments/assets/dbdf3216-65b0-4b6d-8ced-5e95ac37293d" />
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 41" src="https://github.com/user-attachments/assets/79f3d4c0-c492-401a-a916-3b6ffab1c931" />
@@ -11,7 +14,7 @@
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 53" src="https://github.com/user-attachments/assets/1936724b-8580-4cd2-a3c7-ccc98690aa48" />
 
 --- 
-<a href="https://www.youtube.com/watch?v=dX94cEXzotU"><h3>デモ動画はこちら！（10秒）</h3><a>
+<a href="https://www.youtube.com/watch?v=dX94cEXzotU"><h3>デモ動画はこちら！（10秒）</h3></a>
 ---
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 55" src="https://github.com/user-attachments/assets/d6be4ac1-a93b-462a-9d83-2254a455cf7a" />
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 57" src="https://github.com/user-attachments/assets/e224388a-379d-42f7-b9de-74ef929c67c1" />
