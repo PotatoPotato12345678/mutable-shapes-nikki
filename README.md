@@ -1,5 +1,5 @@
 <h2>ソースコードはまだ制作途中です！</h2>
-<a href="https://note.com/flatto_"><h2>２ページ目のスライドに出てくるブログのリンクです。</h2></a>
+<a href="https://note.com/flatto_/n/nc0faf7dde8db"><h2>２ページ目のスライドに出てくるブログのリンクです。</h2></a>
 
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 37" src="https://github.com/user-attachments/assets/dbdf3216-65b0-4b6d-8ced-5e95ac37293d" />
 <img width="1440" height="900" alt="Screenshot 2026-12-31 at 17 41 41" src="https://github.com/user-attachments/assets/79f3d4c0-c492-401a-a916-3b6ffab1c931" />
